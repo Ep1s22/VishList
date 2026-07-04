@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Виш-лист для Каринки 🌿</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: #eff2ef; /* Нежный серо-зелёный фон */
+            color: #2d362e;
+            margin: 0;
+            padding: 30px 15px;
+        }
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #3b4a3e;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #687a6c;
+            margin-bottom: 40px;
+            font-size: 0.95rem;
+        }
+        .wish-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(45, 54, 46, 0.04);
+            border-left: 5px solid #789c82; /* Фирменный шалфейный акцент */
+            transition: all 0.25s ease;
+        }
+        .card.booked {
+            border-left-color: #cbd5e1;
+            background-color: #f8fafc;
+            opacity: 0.7;
+        }
+        .card-body {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .info-block {
+            flex: 1;
+            min-width: 250px;
+        }
+        .title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #242e25;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .card.booked .title {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge.ozon {
+            background-color: #e0f2fe;
+            color: #0369a1;
+        }
+        .badge.wb {
+            background-color: #fce7f3;
+            color: #be185d;
+        }
+        .link-btn {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 10px;
+            color: #4d6654;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .link-btn:hover {
+            text-decoration: underline;
+            color: #789c82;
+        }
+        .action-block {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .book-form {
+            display: flex;
+            gap: 8px;
+        }
+        .input-name {
+            padding: 8px 12px;
+            border: 1px solid #cdd5cf;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.9rem;
+            background-color: #fbfcfb;
+            transition: border-color 0.2s;
+        }
+        .input-name:focus {
+            border-color: #789c82;
+        }
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .btn-book {
+            background-color: #587360;
+            color: white;
+        }
+        .btn-book:hover {
+            background-color: #43594a;
+        }
+        .btn-release {
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+        .btn-release:hover {
+            background-color: #cbd5e1;
+        }
+        .status-text {
+            font-size: 0.9rem;
+            color: #475569;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Виш-лист для Каринки 🌿</h1>
+        <div class="subtitle">Бронируйте что уж</div>
+        
+        <div class="wish-list">
+            {% for wish in wishes %}
+            <div class="card {{ 'booked' if wish.booked else '' }}">
+                <div class="card-body">
+                    <div class="info-block">
+                        <div class="title">{{ wish.title }}</div>
+                        
+                        {% if wish.market %}
+                            <span class="badge {{ 'ozon' if wish.market == 'Ozon' else 'wb' }}">
+                                {{ wish.market }}
+                            </span>
+                        {% endif %}
+                        
+                        {% if wish.link %}
+                            <br><a href="{{ wish.link }}" target="_blank" class="link-btn">Посмотреть товар →</a>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="action-block">
+                        {% if wish.booked %}
+                            <span class="status-text">🎁 Подарит: <strong>{{ wish.booked_by }}</strong></span>
+                            <form action="{{ url_for('book', wish_id=wish.id) }}" method="POST" style="display: inline;">
+                                <button type="submit" class="btn btn-release">Отменить</button>
+                            </form>
+                        {% else %}
+                            <form action="{{ url_for('book', wish_id=wish.id) }}" method="POST" class="book-form">
+                                <input type="text" name="name" placeholder="Ваше имя" class="input-name" required>
+                                <button type="submit" class="btn btn-book">Подарю!</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
